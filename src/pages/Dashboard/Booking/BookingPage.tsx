@@ -1,4 +1,3 @@
-// ✅ BookingPage with Add + Edit Modal + Update button + Highlight
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -41,7 +40,6 @@ export default function BookingPage() {
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [loading, setLoading] = useState(false);
 
-
   const perPage = 10;
 
   useEffect(() => {
@@ -52,6 +50,7 @@ export default function BookingPage() {
   useEffect(() => {
     localStorage.setItem(KEY, JSON.stringify(list));
   }, [list]);
+
   useEffect(() => {
     async function load() {
       try {
@@ -75,7 +74,7 @@ export default function BookingPage() {
           phone: b.phone ?? "",
           email: b.email ?? "",
           details: b.message ?? "",
-          date: b.date?.slice(0, 10) ?? "",
+          date: b.date ?? "", // keep full timestamp
         }));
 
         setList(fetchedItems);
@@ -87,7 +86,6 @@ export default function BookingPage() {
 
     load();
   }, [page]);
-
 
   // ✅ ADD BOOKING
   const handleAdd = async () => {
@@ -120,7 +118,11 @@ export default function BookingPage() {
         return;
       }
 
-      const newItem = { ...form, id: data.data.booking.id };
+      const newItem = {
+        ...form,
+        id: data.data.booking.id,
+        date: new Date().toISOString(), // store exact timestamp
+      };
       setList((p) => [newItem, ...p]);
       toast.success("✅ Booking created successfully");
 
@@ -139,7 +141,6 @@ export default function BookingPage() {
       setLoading(false);
     }
   };
-
 
   // ✅ UPDATE BOOKING
   const handleUpdate = async () => {
@@ -184,7 +185,7 @@ export default function BookingPage() {
       setList((p) =>
         p.map((item) =>
           item.id === editingId
-            ? { ...item, ...form }
+            ? { ...item, ...form, date: new Date().toISOString() } // update timestamp
             : item
         )
       );
@@ -241,7 +242,13 @@ export default function BookingPage() {
           <button
             onClick={() => {
               setEditingId(null);
-              setForm({ name: "", phone: "", email: "", details: "", date: new Date().toISOString().slice(0, 10) });
+              setForm({
+                name: "",
+                phone: "",
+                email: "",
+                details: "",
+                date: new Date().toISOString().slice(0, 10),
+              });
               setModalOpen(true);
             }}
             className="flex items-center justify-center gap-2 px-4 sm:px-5 py-2.5 bg-gradient-to-r from-blue-600 to-purple-600 text-white font-medium rounded-xl shadow-md hover:shadow-lg transition-transform hover:scale-105 duration-300 w-full sm:w-auto text-sm sm:text-base whitespace-nowrap"
@@ -277,7 +284,9 @@ export default function BookingPage() {
                   type={key === "date" ? "date" : "text"}
                   placeholder={key.charAt(0).toUpperCase() + key.slice(1)}
                   value={(form as any)[key]}
-                  onChange={(e) => setForm({ ...form, [key]: e.target.value })}
+                  onChange={(e) =>
+                    setForm({ ...form, [key]: e.target.value })
+                  }
                   className="w-full border rounded-lg p-2 focus:ring-2 ring-blue-500"
                 />
               ))}
@@ -290,8 +299,6 @@ export default function BookingPage() {
               >
                 {loading ? (editingId ? "Updating..." : "Saving...") : editingId ? "Update" : "Save"}
               </button>
-
-
             </div>
           </div>
         </div>
@@ -346,7 +353,7 @@ export default function BookingPage() {
         layout
         className="bg-white rounded-2xl shadow-lg border border-gray-200 transition-all w-full overflow-hidden"
       >
-        <div className="w-full overflow-x-auto max-h-[70vh]"> {/* horizontal scroll + optional max height */}
+        <div className="w-full overflow-x-auto max-h-[70vh]">
           <table className="min-w-full text-sm text-left border-collapse">
             <thead>
               <tr className="bg-gradient-to-r from-blue-600 to-purple-600 text-white">
@@ -367,7 +374,7 @@ export default function BookingPage() {
                 </th>
                 <th className="p-3 font-semibold text-left whitespace-nowrap">
                   <div className="flex items-center gap-1">
-                    <CalendarDays className="w-4 h-4" /> Date
+                    <CalendarDays className="w-4 h-4" /> Date and Time
                   </div>
                 </th>
                 <th className="p-3 font-semibold text-left">Actions</th>
@@ -383,17 +390,32 @@ export default function BookingPage() {
                     animate={{
                       opacity: 1,
                       y: 0,
-                      backgroundColor: b.id === highlightedId ? "rgba(59, 130, 246, 0.12)" : "transparent",
+                      backgroundColor:
+                        b.id === highlightedId
+                          ? "rgba(59, 130, 246, 0.12)"
+                          : "transparent",
                     }}
                     exit={{ opacity: 0, y: -10 }}
                     transition={{ duration: 0.4 }}
-                    className={`border-b border-gray-200 transition-colors text-xs sm:text-sm md:text-base lg:text-base ${b.id === highlightedId ? "animate-pulse" : "hover:bg-gray-50"
-                      }`}
+                    className={`border-b border-gray-200 transition-colors text-xs sm:text-sm md:text-base lg:text-base ${
+                      b.id === highlightedId ? "animate-pulse" : "hover:bg-gray-50"
+                    }`}
                   >
                     <td className="p-3 font-medium text-gray-800 break-words max-w-[120px] sm:max-w-[150px] md:max-w-none">{b.name}</td>
                     <td className="p-3 text-gray-700 break-words max-w-[100px] sm:max-w-[120px] md:max-w-none">{b.phone}</td>
                     <td className="p-3 text-gray-700 break-words max-w-[150px] sm:max-w-[200px] md:max-w-none">{b.email}</td>
-                    <td className="p-3 text-gray-600 whitespace-nowrap">{b.date}</td>
+                    <td className="p-3 text-gray-600 whitespace-nowrap">
+                      {b.date
+                        ? new Date(b.date).toLocaleString(undefined, {
+                            year: "numeric",
+                            month: "2-digit",
+                            day: "2-digit",
+                            hour: "2-digit",
+                            minute: "2-digit",
+                            second: "2-digit",
+                          })
+                        : "-"}
+                    </td>
 
                     <td className="p-3 text-gray-700 flex gap-2 flex-wrap">
                       <button
@@ -408,7 +430,7 @@ export default function BookingPage() {
                           });
                           setModalOpen(true);
                         }}
-                        className="p-1 bg-blue-100 rounded hover:bg-blue-200 transition"
+                        className="p-1 bg-blue-100 rounded hover:bg-blue-200 transition flex items-center justify-center"
                       >
                         <Edit3 className="w-4 h-4 text-blue-600" />
                       </button>
@@ -417,7 +439,7 @@ export default function BookingPage() {
                           setDeleteId(b.id);
                           setShowDeleteConfirm(true);
                         }}
-                        className="p-1 bg-red-100 rounded hover:bg-red-200 transition"
+                        className="p-1 bg-red-100 rounded hover:bg-red-200 transition flex items-center justify-center"
                       >
                         <Trash2 className="w-4 h-4 text-red-600" />
                       </button>
