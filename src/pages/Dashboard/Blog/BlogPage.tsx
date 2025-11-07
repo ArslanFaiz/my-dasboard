@@ -123,7 +123,7 @@ export default function BlogPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 p-3 sm:p-6">
+    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 p-3 sm:p-6 ">
       <Toaster position="top-right" />
 
       {/* Header */}
@@ -250,7 +250,7 @@ export default function BlogPage() {
 
           {/* Pagination */}
           {blogs.length > pageSize && (
-            <div className="flex justify-center items-center gap-4 mt-8 flex-wrap">
+            <div className="flex justify-center items-center gap-4 mt-8 flex-wrap mb-5">
               <button
                 disabled={page === 1}
                 onClick={() => setPage((p) => p - 1)}
