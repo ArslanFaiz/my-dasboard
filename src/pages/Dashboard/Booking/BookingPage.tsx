@@ -353,7 +353,7 @@ export default function BookingPage() {
         layout
         className="bg-white rounded-2xl shadow-lg border border-gray-200 transition-all w-full overflow-hidden"
       >
-        <div className="w-full overflow-x-auto max-h-[70vh]">
+        <div className="w-full overflow-x-auto max-h-[70vh] hidden sm:block">
           <table className="min-w-full text-sm text-left border-collapse">
             <thead>
               <tr className="bg-gradient-to-r from-blue-600 to-purple-600 text-white">
@@ -449,6 +449,88 @@ export default function BookingPage() {
               </tbody>
             </AnimatePresence>
           </table>
+        </div>
+        {/* Mobile card list */}
+        <div className="sm:hidden max-h-[70vh] overflow-y-auto divide-y">
+          <AnimatePresence>
+            {pageItems.map((b) => (
+              <motion.div
+                key={b.id}
+                initial={{ opacity: 0, y: 10 }}
+                animate={{
+                  opacity: 1,
+                  y: 0,
+                  backgroundColor:
+                    b.id === highlightedId ? "rgba(59, 130, 246, 0.12)" : "transparent",
+                }}
+                exit={{ opacity: 0, y: -10 }}
+                transition={{ duration: 0.4 }}
+                className={`p-4 space-y-2 ${b.id === highlightedId ? "animate-pulse" : ""}`}
+              >
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2 font-semibold text-gray-800">
+                    <User className="w-4 h-4 text-blue-600" />
+                    <span className="break-words">{b.name}</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <button
+                      onClick={() => {
+                        setEditingId(b.id);
+                        setForm({
+                          name: b.name ?? "",
+                          phone: b.phone ?? "",
+                          email: b.email ?? "",
+                          details: b.details ?? (b as any).message ?? "",
+                          date: (b.date ?? "").slice(0, 10),
+                        });
+                        setModalOpen(true);
+                      }}
+                      className="p-1.5 bg-blue-100 rounded hover:bg-blue-200 transition"
+                    >
+                      <Edit3 className="w-4 h-4 text-blue-600" />
+                    </button>
+                    <button
+                      onClick={() => {
+                        setDeleteId(b.id);
+                        setShowDeleteConfirm(true);
+                      }}
+                      className="p-1.5 bg-red-100 rounded hover:bg-red-200 transition"
+                    >
+                      <Trash2 className="w-4 h-4 text-red-600" />
+                    </button>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 gap-2 text-sm text-gray-700">
+                  <div className="flex items-start gap-2">
+                    <Phone className="w-4 h-4 text-gray-500 mt-0.5" />
+                    <span className="break-words">{b.phone || '-'}</span>
+                  </div>
+                  <div className="flex items-start gap-2">
+                    <Mail className="w-4 h-4 text-gray-500 mt-0.5" />
+                    <span className="break-words">{b.email || '-'}</span>
+                  </div>
+                  <div className="flex items-start gap-2">
+                    <CalendarDays className="w-4 h-4 text-gray-500 mt-0.5" />
+                    <span className="whitespace-nowrap">
+                      {b.date
+                        ? new Date(b.date).toLocaleString(undefined, {
+                            year: 'numeric',
+                            month: '2-digit',
+                            day: '2-digit',
+                            hour: '2-digit',
+                            minute: '2-digit',
+                            second: '2-digit',
+                            hour12: false,
+                            timeZone: 'UTC',
+                          })
+                        : '-'}
+                    </span>
+                  </div>
+                </div>
+              </motion.div>
+            ))}
+          </AnimatePresence>
         </div>
       </motion.div>
 
